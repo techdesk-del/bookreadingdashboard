@@ -139,10 +139,26 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
       bc.onmessage = () => fetchDashboard(true);
     }
 
+    // Cross-instance real-time sync heartbeat (ensures live sync across Vercel serverless instances)
+    const pollTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        fetchDashboard(true);
+      }
+    }, 5000);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchDashboard(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       closed = true;
       es?.close();
       if (reconnectTimer) clearTimeout(reconnectTimer);
+      clearInterval(pollTimer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       bc?.close();
     };
   }, [fetchDashboard, showToast]);

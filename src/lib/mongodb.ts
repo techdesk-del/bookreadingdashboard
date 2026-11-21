@@ -30,24 +30,46 @@ if (!g.__urbangaonMongo) {
 
 const cache = g.__urbangaonMongo;
 
+function normalizeMongoUri(raw: string): string {
+  const trimmed = raw.trim().replace(/^["']|["']$/g, '');
+  // If Atlas URI has no database name path (e.g. mongodb+srv://.../ or mongodb+srv://...net), append /urbangaon_reading
+  const match = trimmed.match(/^(mongodb(?:\+srv)?:\/\/[^/?]+)(\/?)(\?.*)?$/);
+  if (match) {
+    const [, hostPart, , queryPart = ''] = match;
+    const sep = queryPart ? '&' : '?';
+    const hasRetry = queryPart.includes('retryWrites=');
+    return `${hostPart}/urbangaon_reading${queryPart}${hasRetry ? '' : `${sep}retryWrites=true&w=majority`}`;
+  }
+  return trimmed;
+}
+
 async function resolveMongoUri(): Promise<{ uri: string; mode: string }> {
   const envUri = process.env.MONGODB_URI?.trim();
   if (envUri) {
-    const isAtlas = envUri.startsWith('mongodb+srv://') || envUri.includes('mongodb.net');
-    return { uri: envUri, mode: isAtlas ? 'MongoDB Atlas' : 'MongoDB (Configured)' };
+    const normalized = normalizeMongoUri(envUri);
+    const isAtlas = normalized.startsWith('mongodb+srv://') || normalized.includes('mongodb.net');
+    return { uri: normalized, mode: isAtlas ? 'MongoDB Atlas' : 'MongoDB (Configured)' };
   }
 
-  // Try local MongoDB first with short timeout
+  // On Vercel / serverless environments, never attempt embedded MongoMemoryServer (read-only FS)
+  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'MONGODB_URI environment variable is not set. Add MONGODB_URI in your Vercel Project Settings → Environment Variables and redeploy.'
+    );
+  }
+
+  // Try local MongoDB first with short timeout (local development only)
   const localUri = 'mongodb://127.0.0.1:27017/urbangaon_reading';
   try {
-    const testConn = await mongoose.createConnection(localUri, {
-      serverSelectionTimeoutMS: 1200,
-      connectTimeoutMS: 1200,
-    }).asPromise();
+    const testConn = await mongoose
+      .createConnection(localUri, {
+        serverSelectionTimeoutMS: 1200,
+        connectTimeoutMS: 1200,
+      })
+      .asPromise();
     await testConn.close();
     return { uri: localUri, mode: 'MongoDB Local' };
   } catch {
-    // Fallback: start real persistent embedded MongoDB (WiredTiger) stored in ./.mongodb-data
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     const dbPath = path.join(process.cwd(), '.mongodb-data');
     if (!fs.existsSync(dbPath)) {
@@ -78,7 +100,7 @@ async function ensureSeeded(): Promise<void> {
         BookReading.countDocuments(),
       ]);
       if (empCount === 0 && bookCount === 0) {
-        await Employee.insertMany(INITIAL_EMPLOYEES, { ordered: false }).catch(() => {});
+        await Employee.insertMany(INITIAL_EMPLOYEES, { ordered: false }).catch(() => { });
         await BookReading.insertMany(INITIAL_BOOKS);
       }
       cache.seeded = true;
@@ -90,16 +112,16 @@ async function ensureSeeded(): Promise<void> {
 }
 
 function tryStartChangeStreams(): void {
-  if (cache.changeStreamStarted) return;
+  // Skip persistent change streams on short-lived serverless functions (Vercel uses live sync polling + SSE)
+  if (process.env.VERCEL || cache.changeStreamStarted) return;
   cache.changeStreamStarted = true;
   try {
-    // Change Streams work on MongoDB Replica Sets / Atlas (silently skipped on standalone)
     const bookStream = BookReading.watch([], { fullDocument: 'updateLookup' });
     bookStream.on('change', () => {
       broadcastSyncEvent('db:change', { summary: 'Live MongoDB Atlas book update' });
     });
     bookStream.on('error', () => {
-      bookStream.close().catch(() => {});
+      bookStream.close().catch(() => { });
     });
 
     const empStream = Employee.watch([], { fullDocument: 'updateLookup' });
@@ -107,7 +129,7 @@ function tryStartChangeStreams(): void {
       broadcastSyncEvent('db:change', { summary: 'Live MongoDB Atlas employee update' });
     });
     empStream.on('error', () => {
-      empStream.close().catch(() => {});
+      empStream.close().catch(() => { });
     });
   } catch {
     // Ignore on standalone
@@ -126,6 +148,9 @@ export async function connectDB(): Promise<typeof mongoose> {
       cache.mode = mode;
       const conn = await mongoose.connect(uri, {
         bufferCommands: false,
+        serverSelectionTimeoutMS: 8000,
+        connectTimeoutMS: 8000,
+        maxPoolSize: 10,
       });
       return conn;
     })();
@@ -138,6 +163,7 @@ export async function connectDB(): Promise<typeof mongoose> {
     return cache.conn;
   } catch (err) {
     cache.promise = null;
+    cache.conn = null;
     throw err;
   }
 }
