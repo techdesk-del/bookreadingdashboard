@@ -70,6 +70,8 @@ export default function EmployeeModal({
     }
   };
 
+
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[1px]">
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white shadow-xl">
