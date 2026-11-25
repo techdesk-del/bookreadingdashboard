@@ -362,18 +362,15 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <BookMarked className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="text-sm font-bold tracking-tight text-slate-900">
-                UrbanGaon
-              </div>
-              <div className="text-[11px] font-medium text-slate-500">
-                Reading Activity MIS
-              </div>
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+          <div className="flex flex-col">
+            <img
+              src="/urbangaon-logo.jpg"
+              alt="UrbanGaon — a perfect balance"
+              className="h-9 w-auto object-contain object-left"
+            />
+            <div className="mt-1 pl-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">
+              Reading Activity MIS
             </div>
           </div>
           <button

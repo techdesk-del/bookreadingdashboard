@@ -34,6 +34,11 @@ export default async function HomePage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
         <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <img
+            src="/urbangaon-logo.jpg"
+            alt="UrbanGaon — a perfect balance"
+            className="mb-4 h-9 w-auto object-contain"
+          />
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
             <h1 className="text-base font-semibold text-slate-900">

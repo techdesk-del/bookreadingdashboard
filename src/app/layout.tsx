@@ -5,6 +5,10 @@ export const metadata: Metadata = {
   title: 'UrbanGaon — Book Reading Activity MIS Dashboard',
   description:
     'Real-time office book reading MIS dashboard backed by MongoDB with live sync, employee analytics, and Excel import/export.',
+  icons: {
+    icon: '/urbangaon-logo.jpg',
+    apple: '/urbangaon-logo.jpg',
+  },
 };
 
 export default function RootLayout({

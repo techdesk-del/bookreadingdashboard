@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { BookMarked, Plus, RefreshCw } from 'lucide-react-native';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { Plus, RefreshCw } from 'lucide-react-native';
 import { colors, radii, spacing } from '../theme/tokens';
+
+const URBAN_GAON_LOGO = require('../../assets/urbangaon-logo.jpg');
 
 interface HeaderBarProps {
   title: string;
@@ -23,13 +25,13 @@ export default function HeaderBar({
   return (
     <View style={styles.container}>
       <View style={styles.left}>
-        <View style={styles.brandIcon}>
-          <BookMarked size={18} color={colors.white} />
-        </View>
         <View style={styles.titleBlock}>
-          <Text style={styles.title} numberOfLines={1}>
-            {title}
-          </Text>
+          <Image
+            source={URBAN_GAON_LOGO}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityLabel="UrbanGaon logo"
+          />
           <View style={styles.statusRow}>
             <View
               style={[
@@ -38,7 +40,7 @@ export default function HeaderBar({
               ]}
             />
             <Text style={styles.subtitle} numberOfLines={1}>
-              {subtitle || (isSynced ? `Live • ${dbMode || 'MongoDB'}` : 'Reconnecting...')}
+              {subtitle || `${title} • ${isSynced ? dbMode || 'Live' : 'Reconnecting...'}`}
             </Text>
           </View>
         </View>
@@ -75,7 +77,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm + 2,
   },
   left: {
     flexDirection: 'row',
@@ -83,23 +85,12 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: spacing.sm,
   },
-  brandIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.md,
-    backgroundColor: colors.navy,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.md,
-  },
   titleBlock: {
     flex: 1,
   },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    letterSpacing: -0.2,
+  logo: {
+    width: 126,
+    height: 30,
   },
   statusRow: {
     flexDirection: 'row',
@@ -113,7 +104,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   subtitle: {
-    fontSize: 11,
+    fontSize: 10.5,
     color: colors.textSecondary,
     fontWeight: '500',
   },
