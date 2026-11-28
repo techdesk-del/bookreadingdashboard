@@ -16,14 +16,12 @@ import {
   LayoutDashboard,
   ListChecks,
   UserCheck,
-  BookMarked,
   Database,
   RefreshCw,
   ArrowUpDown,
   Menu,
   X,
   Check,
-  Info,
 } from 'lucide-react';
 import OverviewCharts from '@/components/OverviewCharts';
 import BookModal from '@/components/BookModal';
@@ -36,7 +34,7 @@ import type {
   ReadingStatus,
 } from '@/types/dashboard';
 
-type NavTab = 'overview' | 'log' | 'employees' | 'guidelines';
+type NavTab = 'overview' | 'log' | 'employees';
 
 interface DashboardClientProps {
   initialData: DashboardPayload;
@@ -343,7 +341,6 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
       icon: <UserCheck className="h-4 w-4" />,
       badge: summary.totalEmployees,
     },
-    { id: 'guidelines', label: 'SOP & Guidelines', icon: <Info className="h-4 w-4" /> },
   ];
 
   return (
@@ -358,7 +355,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
 
       {/* Left Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -382,7 +379,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-4">
+        <nav className="space-y-1 px-3 py-4">
           {navItems.map(item => {
             const active = activeTab === item.id;
             return (
@@ -417,8 +414,8 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
           })}
         </nav>
 
-        {/* MongoDB Status Footer */}
-        <div className="border-t border-slate-200 p-4">
+        {/* MongoDB Status Card (compactly placed below nav, no giant gap) */}
+        <div className="px-3 pt-1">
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
@@ -472,7 +469,6 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                 {activeTab === 'overview' && 'Executive MIS Dashboard'}
                 {activeTab === 'log' && 'Book Reading Activity Log'}
                 {activeTab === 'employees' && 'Employee Reading Directory'}
-                {activeTab === 'guidelines' && 'MIS Guidelines & SOP'}
               </h1>
               <p className="hidden text-xs text-slate-500 sm:block">
                 UrbanGaon Office Reading Activity • Real-time MongoDB Synchronization
@@ -819,10 +815,6 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        <th className="w-12 px-4 py-3">#</th>
-                        <th className="min-w-[190px] border-r border-slate-200/80 px-4 py-3">
-                          Employee
-                        </th>
                         <th className="px-4 py-3">Book & Author</th>
                         <th className="px-4 py-3">Timeline</th>
                         <th className="px-4 py-3">Progress</th>
@@ -835,7 +827,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                     <tbody>
                       {groupedBookEntries.length === 0 ? (
                         <tr>
-                          <td colSpan={9} className="px-6 py-12 text-center text-sm text-slate-500">
+                          <td colSpan={7} className="px-6 py-12 text-center text-sm text-slate-500">
                             No book reading entries match your filters.
                           </td>
                         </tr>
@@ -844,212 +836,215 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                           const completedCount = group.books.filter(
                             b => b.status === 'Completed'
                           ).length;
-                          return group.books.map((book, bookIdx) => {
-                            const isFirstInGroup = bookIdx === 0;
-                            const rowBorderClass =
-                              isFirstInGroup && groupIdx > 0
-                                ? 'border-t-2 border-slate-200'
-                                : bookIdx > 0
-                                ? 'border-t border-slate-100'
-                                : '';
-                            return (
+                          return (
+                            <React.Fragment key={group.employeeName}>
+                              {/* Employee Group Header Row (name shown once, zero vertical gap) */}
                               <tr
-                                key={book._id}
-                                className={`${rowBorderClass} hover:bg-slate-50/70`}
+                                className={`bg-slate-50/95 ${
+                                  groupIdx > 0 ? 'border-t-2 border-slate-200' : ''
+                                } border-b border-slate-200/80`}
                               >
-                                {isFirstInGroup && (
-                                  <>
-                                    <td
-                                      rowSpan={group.books.length}
-                                      className="align-top bg-slate-50/40 px-4 py-3.5 font-medium text-slate-400"
-                                    >
-                                      {groupIdx + 1}
-                                    </td>
-                                    <td
-                                      rowSpan={group.books.length}
-                                      className="align-top border-r border-slate-200/80 bg-slate-50/40 px-4 py-3.5"
-                                    >
-                                      <div className="font-semibold text-slate-900">
+                                <td colSpan={7} className="px-4 py-2.5">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                      <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-slate-900 text-[10px] font-bold text-white">
+                                        {groupIdx + 1}
+                                      </span>
+                                      <span className="text-xs font-bold text-slate-900">
                                         {group.employeeName}
-                                      </div>
-                                      <div className="mt-0.5 text-[11px] text-slate-500">
+                                      </span>
+                                      <span className="text-[11px] text-slate-500">
                                         {[group.employeeId, group.department]
                                           .filter(Boolean)
                                           .join(' / ') || '—'}
-                                      </div>
-                                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                                        <span className="inline-flex rounded-md bg-slate-200/70 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                                          {group.books.length}{' '}
-                                          {group.books.length === 1 ? 'book' : 'books'}
-                                        </span>
-                                        <span className="inline-flex rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                                          {completedCount} done
-                                        </span>
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setEditingBook({
-                                            _id: '',
-                                            employeeName: group.employeeName,
-                                            employeeId: group.employeeId,
-                                            department: group.department,
-                                            bookTitle: '',
-                                            author: '',
-                                            startDate: new Date().toISOString().slice(0, 10),
-                                            endDate: null,
-                                            totalPages: 0,
-                                            pagesRead: 0,
-                                            percentComplete: 0,
-                                            status: 'Reading',
-                                            presentation: '-',
-                                            remarks: '',
-                                            daysTaken: null,
-                                          });
-                                          setBookModalOpen(true);
-                                        }}
-                                        className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-800 hover:underline"
-                                      >
-                                        <Plus className="h-3 w-3" />
-                                        Add book
-                                      </button>
-                                    </td>
-                                  </>
-                                )}
-                                <td className="max-w-xs px-4 py-3">
-                                  <div className="font-medium text-slate-900">{book.bookTitle}</div>
-                                  <div className="text-[11px] text-slate-500">
-                                    {book.author || 'Unknown author'}
-                                  </div>
-                                  {book.remarks && (
-                                    <div className="mt-1 truncate text-[11px] italic text-slate-500">
-                                      “{book.remarks}”
+                                      </span>
+                                      <span className="inline-flex rounded-md bg-slate-200/80 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                                        {group.books.length}{' '}
+                                        {group.books.length === 1 ? 'book' : 'books'}
+                                      </span>
+                                      <span className="inline-flex rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                        {completedCount} done
+                                      </span>
                                     </div>
-                                  )}
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3 text-[11px] text-slate-600">
-                                  <div>Start: {book.startDate || '—'}</div>
-                                  <div>End: {book.endDate || '—'}</div>
-                                </td>
-                                <td className="min-w-[140px] px-4 py-3">
-                                  {inlineEditId === book._id ? (
-                                    <div className="flex items-center gap-1">
-                                      <input
-                                        type="number"
-                                        min={0}
-                                        max={book.totalPages || undefined}
-                                        value={inlinePagesVal}
-                                        onChange={e => setInlinePagesVal(e.target.value)}
-                                        onKeyDown={e => {
-                                          if (e.key === 'Enter') handleInlinePagesSave(book);
-                                          if (e.key === 'Escape') setInlineEditId(null);
-                                        }}
-                                        autoFocus
-                                        className="w-16 rounded border border-blue-400 px-1.5 py-0.5 text-xs focus:outline-none"
-                                      />
-                                      <span className="text-slate-400">/ {book.totalPages}</span>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleInlinePagesSave(book)}
-                                        className="rounded bg-blue-600 p-1 text-white hover:bg-blue-700"
-                                      >
-                                        <Check className="h-3 w-3" />
-                                      </button>
-                                    </div>
-                                  ) : (
                                     <button
                                       type="button"
                                       onClick={() => {
-                                        setInlineEditId(book._id);
-                                        setInlinePagesVal(String(book.pagesRead));
-                                      }}
-                                      title="Click to update pages read"
-                                      className="group w-full text-left"
-                                    >
-                                      <div className="flex items-center justify-between text-[11px]">
-                                        <span className="font-medium text-slate-700 group-hover:text-blue-600">
-                                          {book.pagesRead} / {book.totalPages}
-                                        </span>
-                                        <span className="font-semibold text-slate-900">
-                                          {book.percentComplete}%
-                                        </span>
-                                      </div>
-                                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                                        <div
-                                          className={`h-full rounded-full transition-all ${
-                                            book.status === 'Completed'
-                                              ? 'bg-emerald-600'
-                                              : book.status === 'Dropped'
-                                              ? 'bg-rose-500'
-                                              : 'bg-blue-600'
-                                          }`}
-                                          style={{ width: `${book.percentComplete}%` }}
-                                        />
-                                      </div>
-                                    </button>
-                                  )}
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3">
-                                  <select
-                                    value={book.status}
-                                    onChange={e =>
-                                      handleQuickStatusChange(book, e.target.value as ReadingStatus)
-                                    }
-                                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold focus:outline-none ${
-                                      book.status === 'Completed'
-                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                        : book.status === 'Reading'
-                                        ? 'border-blue-200 bg-blue-50 text-blue-700'
-                                        : 'border-rose-200 bg-rose-50 text-rose-700'
-                                    }`}
-                                  >
-                                    <option value="Reading">Reading</option>
-                                    <option value="Completed">Completed</option>
-                                    <option value="Dropped">Dropped</option>
-                                  </select>
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleTogglePresentation(book)}
-                                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                                      book.presentation === 'Done'
-                                        ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-200 hover:bg-teal-100'
-                                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-                                    }`}
-                                  >
-                                    {book.presentation === 'Done' ? 'Done' : 'Pending'}
-                                  </button>
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-slate-700">
-                                  {book.daysTaken !== null ? `${book.daysTaken}d` : '—'}
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3 text-right">
-                                  <div className="inline-flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setEditingBook(book);
+                                        setEditingBook({
+                                          _id: '',
+                                          employeeName: group.employeeName,
+                                          employeeId: group.employeeId,
+                                          department: group.department,
+                                          bookTitle: '',
+                                          author: '',
+                                          startDate: new Date().toISOString().slice(0, 10),
+                                          endDate: null,
+                                          totalPages: 0,
+                                          pagesRead: 0,
+                                          percentComplete: 0,
+                                          status: 'Reading',
+                                          presentation: '-',
+                                          remarks: '',
+                                          daysTaken: null,
+                                        });
                                         setBookModalOpen(true);
                                       }}
-                                      title="Edit"
-                                      className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                                      className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100"
                                     >
-                                      <Pencil className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDeleteBook(book)}
-                                      title="Delete"
-                                      className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
+                                      <Plus className="h-3 w-3" />
+                                      Add book
                                     </button>
                                   </div>
                                 </td>
                               </tr>
-                            );
-                          });
+
+                              {/* Employee's Books Stacked Cleanly Below */}
+                              {group.books.map((book, bookIdx) => (
+                                <tr
+                                  key={book._id}
+                                  className={`${
+                                    bookIdx > 0 ? 'border-t border-slate-100' : ''
+                                  } hover:bg-slate-50/70`}
+                                >
+                                  <td className="max-w-sm px-4 py-2.5">
+                                    <div className="font-medium text-slate-900">
+                                      {book.bookTitle}
+                                    </div>
+                                    <div className="text-[11px] text-slate-500">
+                                      {book.author || 'Unknown author'}
+                                    </div>
+                                    {book.remarks && (
+                                      <div className="mt-0.5 truncate text-[11px] italic text-slate-500">
+                                        “{book.remarks}”
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td className="whitespace-nowrap px-4 py-2.5 text-[11px] text-slate-600">
+                                    <div>Start: {book.startDate || '—'}</div>
+                                    <div>End: {book.endDate || '—'}</div>
+                                  </td>
+                                  <td className="min-w-[140px] px-4 py-2.5">
+                                    {inlineEditId === book._id ? (
+                                      <div className="flex items-center gap-1">
+                                        <input
+                                          type="number"
+                                          min={0}
+                                          max={book.totalPages || undefined}
+                                          value={inlinePagesVal}
+                                          onChange={e => setInlinePagesVal(e.target.value)}
+                                          onKeyDown={e => {
+                                            if (e.key === 'Enter') handleInlinePagesSave(book);
+                                            if (e.key === 'Escape') setInlineEditId(null);
+                                          }}
+                                          autoFocus
+                                          className="w-16 rounded border border-blue-400 px-1.5 py-0.5 text-xs focus:outline-none"
+                                        />
+                                        <span className="text-slate-400">/ {book.totalPages}</span>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleInlinePagesSave(book)}
+                                          className="rounded bg-blue-600 p-1 text-white hover:bg-blue-700"
+                                        >
+                                          <Check className="h-3 w-3" />
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setInlineEditId(book._id);
+                                          setInlinePagesVal(String(book.pagesRead));
+                                        }}
+                                        title="Click to update pages read"
+                                        className="group w-full text-left"
+                                      >
+                                        <div className="flex items-center justify-between text-[11px]">
+                                          <span className="font-medium text-slate-700 group-hover:text-blue-600">
+                                            {book.pagesRead} / {book.totalPages}
+                                          </span>
+                                          <span className="font-semibold text-slate-900">
+                                            {book.percentComplete}%
+                                          </span>
+                                        </div>
+                                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                          <div
+                                            className={`h-full rounded-full transition-all ${
+                                              book.status === 'Completed'
+                                                ? 'bg-emerald-600'
+                                                : book.status === 'Dropped'
+                                                ? 'bg-rose-500'
+                                                : 'bg-blue-600'
+                                            }`}
+                                            style={{ width: `${book.percentComplete}%` }}
+                                          />
+                                        </div>
+                                      </button>
+                                    )}
+                                  </td>
+                                  <td className="whitespace-nowrap px-4 py-2.5">
+                                    <select
+                                      value={book.status}
+                                      onChange={e =>
+                                        handleQuickStatusChange(
+                                          book,
+                                          e.target.value as ReadingStatus
+                                        )
+                                      }
+                                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold focus:outline-none ${
+                                        book.status === 'Completed'
+                                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                          : book.status === 'Reading'
+                                          ? 'border-blue-200 bg-blue-50 text-blue-700'
+                                          : 'border-rose-200 bg-rose-50 text-rose-700'
+                                      }`}
+                                    >
+                                      <option value="Reading">Reading</option>
+                                      <option value="Completed">Completed</option>
+                                      <option value="Dropped">Dropped</option>
+                                    </select>
+                                  </td>
+                                  <td className="whitespace-nowrap px-4 py-2.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleTogglePresentation(book)}
+                                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                        book.presentation === 'Done'
+                                          ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-200 hover:bg-teal-100'
+                                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                                      }`}
+                                    >
+                                      {book.presentation === 'Done' ? 'Done' : 'Pending'}
+                                    </button>
+                                  </td>
+                                  <td className="whitespace-nowrap px-4 py-2.5 text-right font-medium text-slate-700">
+                                    {book.daysTaken !== null ? `${book.daysTaken}d` : '—'}
+                                  </td>
+                                  <td className="whitespace-nowrap px-4 py-2.5 text-right">
+                                    <div className="inline-flex items-center gap-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingBook(book);
+                                          setBookModalOpen(true);
+                                        }}
+                                        title="Edit"
+                                        className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                                      >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteBook(book)}
+                                        title="Delete"
+                                        className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </React.Fragment>
+                          );
                         })
                       )}
                     </tbody>
@@ -1193,78 +1188,6 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
             </div>
           )}
 
-          {/* ================= GUIDELINES TAB ================= */}
-          {activeTab === 'guidelines' && (
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-                <h2 className="text-sm font-semibold text-slate-900">
-                  UrbanGaon Reading Activity SOP
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Standard operating procedure migrated from the original Excel MIS Instructions
-                </p>
-                <ol className="mt-4 list-decimal space-y-3 pl-4 text-xs leading-relaxed text-slate-700">
-                  <li>
-                    <strong>Logging Books:</strong> Each book read by an employee is tracked as an
-                    individual record with Title, Author, Start Date, End Date, Total Pages, Pages
-                    Read, Status, Presentation, and Key Takeaways.
-                  </li>
-                  <li>
-                    <strong>Auto-Calculations:</strong> <code>% Complete</code> and{' '}
-                    <code>Days Taken</code> are computed automatically from Pages Read / Total
-                    Pages and Start / End Dates — no manual math required.
-                  </li>
-                  <li>
-                    <strong>Status Rules:</strong> Status must be one of <code>Reading</code>,{' '}
-                    <code>Completed</code>, or <code>Dropped</code>. Marking a book Completed
-                    automatically fills Pages Read to 100%.
-                  </li>
-                  <li>
-                    <strong>Target Dates:</strong> If a book is still in progress, keep End Date
-                    blank (or put target dates in Remarks) so average completion days stay accurate.
-                  </li>
-                  <li>
-                    <strong>Team Presentations:</strong> Toggle the Presentation status to{' '}
-                    <code>Done</code> once the employee shares their takeaways with the office team.
-                  </li>
-                </ol>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-                <h2 className="text-sm font-semibold text-slate-900">
-                  MongoDB & Real-Time Sync Architecture
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Production MERN stack configuration & live synchronization details
-                </p>
-                <ul className="mt-4 space-y-3 text-xs leading-relaxed text-slate-700">
-                  <li className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                    <div className="font-semibold text-slate-900">Active Storage Mode</div>
-                    <div className="mt-0.5 text-slate-600">{data.dbInfo.mode}</div>
-                  </li>
-                  <li className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                    <div className="font-semibold text-slate-900">Real-Time Multi-User Sync</div>
-                    <div className="mt-0.5 text-slate-600">
-                      Powered by Server-Sent Events (<code>/api/stream</code>), MongoDB Change
-                      Streams (when connected to Atlas/Replica Set), and cross-tab BroadcastChannel.
-                      Every create, edit, inline progress update, or Excel import pushes instantly
-                      to all open dashboards.
-                    </div>
-                  </li>
-                  <li className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                    <div className="font-semibold text-slate-900">
-                      Connecting MongoDB Atlas / External MongoDB
-                    </div>
-                    <div className="mt-0.5 text-slate-600">
-                      Set <code>MONGODB_URI</code> in <code>.env.local</code> and restart the
-                      server. The app automatically detects Atlas or local MongoDB and seeds initial
-                      collections if empty.
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          )}
         </main>
       </div>
 
