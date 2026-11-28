@@ -30,6 +30,7 @@ else
   git clone "$REPO_URL" "$APP_DIR"
   cd "$APP_DIR"
 fi
+//
 
 echo "==> 2. Writing .env.local"
 cat > "$APP_DIR/.env.local" <<EOF
