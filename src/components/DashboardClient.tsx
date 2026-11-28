@@ -16,7 +16,6 @@ import {
   LayoutDashboard,
   ListChecks,
   UserCheck,
-  Database,
   RefreshCw,
   ArrowUpDown,
   Menu,
@@ -46,7 +45,6 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Real-time connection state
-  const [sseConnected, setSseConnected] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -104,10 +102,6 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
       if (closed) return;
       es = new EventSource('/api/stream');
 
-      es.addEventListener('connected', () => {
-        setSseConnected(true);
-      });
-
       es.addEventListener('sync', event => {
         try {
           const payload = JSON.parse(event.data);
@@ -121,7 +115,6 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
       });
 
       es.onerror = () => {
-        setSseConnected(false);
         es?.close();
         if (!closed) {
           reconnectTimer = setTimeout(connect, 3000);
@@ -413,38 +406,6 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
             );
           })}
         </nav>
-
-        {/* MongoDB Status Card (compactly placed below nav, no giant gap) */}
-        <div className="px-3 pt-1">
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                <Database className="h-3.5 w-3.5 text-emerald-600" />
-                Database
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                  sseConnected
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-amber-100 text-amber-700'
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    sseConnected ? 'animate-pulse bg-emerald-500' : 'bg-amber-500'
-                  }`}
-                />
-                {sseConnected ? 'Live Sync' : 'Reconnecting'}
-              </span>
-            </div>
-            <p className="mt-1.5 truncate text-[11px] font-medium text-slate-600">
-              {data.dbInfo.mode}
-            </p>
-            <p className="mt-0.5 text-[10px] text-slate-400">
-              Synced {new Date(data.dbInfo.lastUpdated).toLocaleTimeString()}
-            </p>
-          </div>
-        </div>
       </aside>
 
       {/* Main Content Area */}
