@@ -6,8 +6,11 @@ export const metadata: Metadata = {
   description:
     'Real-time office book reading MIS dashboard backed by MongoDB with live sync, employee analytics, and Excel import/export.',
   icons: {
-    icon: '/urbangaon-logo.jpg',
-    apple: '/urbangaon-logo.jpg',
+    icon: [
+      { url: '/urbangaon-icon.svg', type: 'image/svg+xml' },
+    ],
+    shortcut: '/urbangaon-icon.svg',
+    apple: '/urbangaon-icon.svg',
   },
 };
 
