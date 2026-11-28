@@ -348,9 +348,8 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
 
       {/* Left Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
           <div className="flex flex-col">
@@ -383,11 +382,10 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                   setActiveTab(item.id);
                   setSidebarOpen(false);
                 }}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${active
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
               >
                 <span className="flex items-center gap-2.5">
                   {item.icon}
@@ -395,9 +393,8 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                 </span>
                 {item.badge !== undefined && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                      active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-                    }`}
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
                   >
                     {item.badge}
                   </span>
@@ -432,7 +429,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                 {activeTab === 'employees' && 'Employee Reading Directory'}
               </h1>
               <p className="hidden text-xs text-slate-500 sm:block">
-                UrbanGaon Office Reading Activity • Real-time MongoDB Synchronization
+                UrbanGaon Office Reading Activity
               </p>
             </div>
           </div>
@@ -511,7 +508,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                   value={`${summary.uniqueParticipatingEmployees}/${summary.totalEmployees}`}
                   subtext={`${Math.round(
                     (summary.uniqueParticipatingEmployees / Math.max(1, summary.totalEmployees)) *
-                      100
+                    100
                   )}% participation`}
                   icon={<Users className="h-4 w-4 text-indigo-600" />}
                 />
@@ -629,22 +626,20 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-right">
                             <span
-                              className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                                emp.completed > 0
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : 'text-slate-400'
-                              }`}
+                              className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${emp.completed > 0
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'text-slate-400'
+                                }`}
                             >
                               {emp.completed}
                             </span>
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-right">
                             <span
-                              className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                                emp.inProgress > 0
-                                  ? 'bg-blue-50 text-blue-700'
-                                  : 'text-slate-400'
-                              }`}
+                              className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${emp.inProgress > 0
+                                ? 'bg-blue-50 text-blue-700'
+                                : 'text-slate-400'
+                                }`}
                             >
                               {emp.inProgress}
                             </span>
@@ -743,20 +738,20 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                   employeeFilter !== 'ALL' ||
                   deptFilter !== 'ALL' ||
                   presFilter !== 'ALL') && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setStatusFilter('ALL');
-                      setEmployeeFilter('ALL');
-                      setDeptFilter('ALL');
-                      setPresFilter('ALL');
-                    }}
-                    className="text-xs font-medium text-blue-600 hover:underline"
-                  >
-                    Clear filters
-                  </button>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setStatusFilter('ALL');
+                        setEmployeeFilter('ALL');
+                        setDeptFilter('ALL');
+                        setPresFilter('ALL');
+                      }}
+                      className="text-xs font-medium text-blue-600 hover:underline"
+                    >
+                      Clear filters
+                    </button>
+                  )}
               </div>
 
               {/* Log Table */}
@@ -801,9 +796,8 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                             <React.Fragment key={group.employeeName}>
                               {/* Employee Group Header Row (name shown once, zero vertical gap) */}
                               <tr
-                                className={`bg-slate-50/95 ${
-                                  groupIdx > 0 ? 'border-t-2 border-slate-200' : ''
-                                } border-b border-slate-200/80`}
+                                className={`bg-slate-50/95 ${groupIdx > 0 ? 'border-t-2 border-slate-200' : ''
+                                  } border-b border-slate-200/80`}
                               >
                                 <td colSpan={7} className="px-4 py-2.5">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -862,9 +856,8 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                               {group.books.map((book, bookIdx) => (
                                 <tr
                                   key={book._id}
-                                  className={`${
-                                    bookIdx > 0 ? 'border-t border-slate-100' : ''
-                                  } hover:bg-slate-50/70`}
+                                  className={`${bookIdx > 0 ? 'border-t border-slate-100' : ''
+                                    } hover:bg-slate-50/70`}
                                 >
                                   <td className="max-w-sm px-4 py-2.5">
                                     <div className="font-medium text-slate-900">
@@ -928,13 +921,12 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                                         </div>
                                         <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                                           <div
-                                            className={`h-full rounded-full transition-all ${
-                                              book.status === 'Completed'
-                                                ? 'bg-emerald-600'
-                                                : book.status === 'Dropped'
+                                            className={`h-full rounded-full transition-all ${book.status === 'Completed'
+                                              ? 'bg-emerald-600'
+                                              : book.status === 'Dropped'
                                                 ? 'bg-rose-500'
                                                 : 'bg-blue-600'
-                                            }`}
+                                              }`}
                                             style={{ width: `${book.percentComplete}%` }}
                                           />
                                         </div>
@@ -950,13 +942,12 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                                           e.target.value as ReadingStatus
                                         )
                                       }
-                                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold focus:outline-none ${
-                                        book.status === 'Completed'
-                                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                          : book.status === 'Reading'
+                                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold focus:outline-none ${book.status === 'Completed'
+                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                        : book.status === 'Reading'
                                           ? 'border-blue-200 bg-blue-50 text-blue-700'
                                           : 'border-rose-200 bg-rose-50 text-rose-700'
-                                      }`}
+                                        }`}
                                     >
                                       <option value="Reading">Reading</option>
                                       <option value="Completed">Completed</option>
@@ -967,11 +958,10 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                                     <button
                                       type="button"
                                       onClick={() => handleTogglePresentation(book)}
-                                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                                        book.presentation === 'Done'
-                                          ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-200 hover:bg-teal-100'
-                                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-                                      }`}
+                                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${book.presentation === 'Done'
+                                        ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-200 hover:bg-teal-100'
+                                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                                        }`}
                                     >
                                       {book.presentation === 'Done' ? 'Done' : 'Pending'}
                                     </button>
@@ -1206,13 +1196,12 @@ function KpiCard({
         <span className="rounded-md bg-slate-50 p-1.5">{icon}</span>
       </div>
       <div
-        className={`mt-2 text-2xl font-bold tracking-tight ${
-          accent === 'emerald'
-            ? 'text-emerald-700'
-            : accent === 'blue'
+        className={`mt-2 text-2xl font-bold tracking-tight ${accent === 'emerald'
+          ? 'text-emerald-700'
+          : accent === 'blue'
             ? 'text-blue-700'
             : 'text-slate-900'
-        }`}
+          }`}
       >
         {value}
       </div>
