@@ -17,7 +17,7 @@ if [ -z "${MONGODB_URI:-}" ]; then
   exit 1
 fi
 
-REPO_URL="${REPO_URL:-https://github.com/Akashxofficial/Book-Reading-Dashboard.git}"
+REPO_URL="${REPO_URL:-https://github.com/techdesk-del/bookreadingdashboard.git}"
 
 echo "==> 1. Cloning / updating repository in $APP_DIR"
 mkdir -p /var/www
@@ -53,8 +53,13 @@ PORT="$PORT" pm2 start npm --name "$APP_NAME" -- start -- -p "$PORT"
 pm2 save
 
 echo "==> 5. Configuring Nginx reverse proxy for $DOMAIN"
-cp "$APP_DIR/deploy/nginx-bookreading.conf" "/etc/nginx/sites-available/$DOMAIN"
-ln -sf "/etc/nginx/sites-available/$DOMAIN" "/etc/nginx/sites-enabled/$DOMAIN"
+if [ -d "/etc/nginx/sites-available" ] && [ -d "/etc/nginx/sites-enabled" ]; then
+  cp "$APP_DIR/deploy/nginx-bookreading.conf" "/etc/nginx/sites-available/$DOMAIN"
+  ln -sf "/etc/nginx/sites-available/$DOMAIN" "/etc/nginx/sites-enabled/$DOMAIN"
+else
+  mkdir -p /etc/nginx/conf.d
+  cp "$APP_DIR/deploy/nginx-bookreading.conf" "/etc/nginx/conf.d/$DOMAIN.conf"
+fi
 nginx -t
 systemctl reload nginx
 
