@@ -462,6 +462,11 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
             >
               <Menu className="h-4 w-4" />
             </button>
+            <img
+              src="/urbangaon-logo.jpg"
+              alt="UrbanGaon"
+              className="h-7 w-auto object-contain lg:hidden"
+            />
             <div>
               <h1 className="text-base font-semibold text-slate-900 sm:text-lg">
                 {activeTab === 'overview' && 'Executive MIS Dashboard'}
