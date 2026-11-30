@@ -408,38 +408,40 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xs sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-xs sm:h-16 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 lg:hidden"
+              aria-label="Open menu"
+              className="shrink-0 rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <img
               src="/urbangaon-logo.jpg"
               alt="UrbanGaon"
-              className="h-7 w-auto object-contain lg:hidden"
+              className="h-7 w-auto shrink-0 object-contain lg:hidden"
             />
-            <div>
-              <h1 className="text-base font-semibold text-slate-900 sm:text-lg">
+            <div className="hidden min-w-0 sm:block">
+              <h1 className="truncate text-base font-semibold text-slate-900 sm:text-lg">
                 {activeTab === 'overview' && 'Executive MIS Dashboard'}
                 {activeTab === 'log' && 'Book Reading Activity Log'}
                 {activeTab === 'employees' && 'Employee Reading Directory'}
               </h1>
-              <p className="hidden text-xs text-slate-500 sm:block">
+              <p className="hidden text-xs text-slate-500 md:block">
                 UrbanGaon Office Reading Activity
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => fetchDashboard(false)}
               title="Refresh data"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              aria-label="Sync data"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span className="hidden md:inline">Sync</span>
@@ -448,7 +450,8 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
             <button
               type="button"
               onClick={() => setImportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              aria-label="Excel Import or Export"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:px-3"
             >
               <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
               <span className="hidden sm:inline">Excel Import / Export</span>
@@ -460,29 +463,30 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                 setEditingBook(null);
                 setBookModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 sm:gap-1.5 sm:px-3.5"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Log Book</span>
+              <span className="sm:hidden">Log</span>
+              <span className="hidden sm:inline">Log Book</span>
             </button>
           </div>
         </header>
 
         {/* Real-time Toast */}
         {toast && (
-          <div className="fixed right-5 bottom-5 z-50 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            {toast}
+          <div className="fixed right-4 bottom-20 left-4 z-50 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg sm:left-auto sm:right-5 lg:bottom-5">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+            <span className="truncate">{toast}</span>
           </div>
         )}
 
         {/* Page Body */}
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 p-3 pb-24 sm:space-y-6 sm:p-6 lg:pb-6">
           {/* ================= OVERVIEW TAB ================= */}
           {activeTab === 'overview' && (
             <>
               {/* KPI Strip */}
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
                 <KpiCard
                   label="Total Books Logged"
                   value={summary.totalBooksLogged}
@@ -557,7 +561,55 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                   </button>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile Card List (iPhone & Android — zero horizontal scroll) */}
+                <div className="divide-y divide-slate-100 md:hidden">
+                  {sortedEmployeeSummaries.map(emp => (
+                    <button
+                      key={emp.employeeName}
+                      type="button"
+                      onClick={() => drillDownEmployee(emp.employeeName)}
+                      className="w-full px-4 py-3.5 text-left transition-colors active:bg-slate-50"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-slate-900">
+                            {emp.employeeName}
+                          </div>
+                          <div className="mt-0.5 truncate text-[11px] text-slate-500">
+                            {[emp.employeeId, emp.department].filter(Boolean).join(' / ') || '—'}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                            {emp.totalBooks}b
+                          </span>
+                          <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            {emp.completed} done
+                          </span>
+                        </div>
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+                        <span>
+                          <strong className="text-slate-900">
+                            {emp.totalPagesRead.toLocaleString()}
+                          </strong>{' '}
+                          pages
+                        </span>
+                        <span>• {emp.inProgress} reading</span>
+                        <span>• {emp.booksPresented} presented</span>
+                        {emp.avgDaysPerBook !== null && <span>• {emp.avgDaysPerBook}d avg</span>}
+                      </div>
+                      {emp.currentlyReading.length > 0 && (
+                        <div className="mt-2 truncate rounded-md bg-blue-50/70 px-2.5 py-1 text-[11px] font-medium text-blue-700">
+                          Reading: {emp.currentlyReading.join(', ')}
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -675,63 +727,65 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
           {activeTab === 'log' && (
             <div className="space-y-4">
               {/* Filter Bar */}
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="relative min-w-[220px] flex-1">
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:space-y-0 sm:p-4">
+                <div className="relative w-full sm:min-w-[220px] sm:flex-1">
                   <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    placeholder="Search book title, author, employee, remarks..."
+                    placeholder="Search book title, author, employee..."
                     className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
 
-                <select
-                  value={statusFilter}
-                  onChange={e => setStatusFilter(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
-                >
-                  <option value="ALL">All Statuses</option>
-                  <option value="Reading">Reading</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Dropped">Dropped</option>
-                </select>
+                <div className="grid grid-cols-2 gap-2 sm:contents">
+                  <select
+                    value={statusFilter}
+                    onChange={e => setStatusFilter(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none sm:w-auto sm:px-3"
+                  >
+                    <option value="ALL">All Statuses</option>
+                    <option value="Reading">Reading</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Dropped">Dropped</option>
+                  </select>
 
-                <select
-                  value={employeeFilter}
-                  onChange={e => setEmployeeFilter(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
-                >
-                  <option value="ALL">All Employees</option>
-                  {data.employeeSummaries.map(e => (
-                    <option key={e.employeeName} value={e.employeeName}>
-                      {e.employeeName}
-                    </option>
-                  ))}
-                </select>
+                  <select
+                    value={employeeFilter}
+                    onChange={e => setEmployeeFilter(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none sm:w-auto sm:px-3"
+                  >
+                    <option value="ALL">All Employees</option>
+                    {data.employeeSummaries.map(e => (
+                      <option key={e.employeeName} value={e.employeeName}>
+                        {e.employeeName}
+                      </option>
+                    ))}
+                  </select>
 
-                <select
-                  value={deptFilter}
-                  onChange={e => setDeptFilter(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
-                >
-                  <option value="ALL">All Departments</option>
-                  {departments.map(d => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
+                  <select
+                    value={deptFilter}
+                    onChange={e => setDeptFilter(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none sm:w-auto sm:px-3"
+                  >
+                    <option value="ALL">All Departments</option>
+                    {departments.map(d => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
 
-                <select
-                  value={presFilter}
-                  onChange={e => setPresFilter(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
-                >
-                  <option value="ALL">Presentation: All</option>
-                  <option value="Done">Presented (Done)</option>
-                  <option value="-">Not Presented</option>
-                </select>
+                  <select
+                    value={presFilter}
+                    onChange={e => setPresFilter(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-700 focus:border-blue-500 focus:outline-none sm:w-auto sm:px-3"
+                  >
+                    <option value="ALL">Presentation: All</option>
+                    <option value="Done">Presented (Done)</option>
+                    <option value="-">Not Presented</option>
+                  </select>
+                </div>
 
                 {(searchQuery ||
                   statusFilter !== 'ALL' ||
@@ -754,20 +808,230 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                   )}
               </div>
 
-              {/* Log Table */}
+              {/* Log Table / Mobile Grouped Cards */}
               <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-3.5">
                   <span className="text-xs font-medium text-slate-600">
                     Showing <strong className="text-slate-900">{filteredBooks.length}</strong> books
                     across <strong className="text-slate-900">{groupedBookEntries.length}</strong>{' '}
                     {groupedBookEntries.length === 1 ? 'employee' : 'employees'}
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="hidden text-[11px] text-slate-400 sm:inline">
                     Grouped per employee • Click progress or presentation for instant live sync
                   </span>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile Grouped Book Cards (iPhone & Android — zero horizontal scroll) */}
+                <div className="md:hidden">
+                  {groupedBookEntries.length === 0 ? (
+                    <div className="px-6 py-12 text-center text-sm text-slate-500">
+                      No book reading entries match your filters.
+                    </div>
+                  ) : (
+                    groupedBookEntries.map((group, groupIdx) => {
+                      const completedCount = group.books.filter(
+                        b => b.status === 'Completed'
+                      ).length;
+                      return (
+                        <div
+                          key={group.employeeName}
+                          className={groupIdx > 0 ? 'border-t-2 border-slate-200' : ''}
+                        >
+                          {/* Employee Group Header */}
+                          <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-3.5 py-2.5">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-900 text-[10px] font-bold text-white">
+                                {groupIdx + 1}
+                              </span>
+                              <div className="min-w-0">
+                                <div className="truncate text-xs font-bold text-slate-900">
+                                  {group.employeeName}
+                                </div>
+                                <div className="truncate text-[10.5px] text-slate-500">
+                                  {[group.employeeId, group.department].filter(Boolean).join(' / ') || '—'}
+                                  {' • '}
+                                  {group.books.length}b / {completedCount} done
+                                </div>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingBook({
+                                  _id: '',
+                                  employeeName: group.employeeName,
+                                  employeeId: group.employeeId,
+                                  department: group.department,
+                                  bookTitle: '',
+                                  author: '',
+                                  startDate: new Date().toISOString().slice(0, 10),
+                                  endDate: null,
+                                  totalPages: 0,
+                                  pagesRead: 0,
+                                  percentComplete: 0,
+                                  status: 'Reading',
+                                  presentation: '-',
+                                  remarks: '',
+                                  daysTaken: null,
+                                });
+                                setBookModalOpen(true);
+                              }}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-blue-50 px-2.5 py-1.5 text-[11px] font-semibold text-blue-700"
+                            >
+                              <Plus className="h-3 w-3" />
+                              Add
+                            </button>
+                          </div>
+
+                          {/* Books for Employee */}
+                          <div className="divide-y divide-slate-100">
+                            {group.books.map(book => (
+                              <div key={book._id} className="space-y-2.5 px-3.5 py-3">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0 flex-1">
+                                    <div className="text-xs font-semibold text-slate-900">
+                                      {book.bookTitle}
+                                    </div>
+                                    <div className="text-[11px] text-slate-500">
+                                      {book.author || 'Unknown author'}
+                                    </div>
+                                    {book.remarks && (
+                                      <div className="mt-1 text-[11px] italic text-slate-500">
+                                        “{book.remarks}”
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="flex shrink-0 items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingBook(book);
+                                        setBookModalOpen(true);
+                                      }}
+                                      aria-label="Edit book"
+                                      className="rounded-md p-2 text-slate-500 hover:bg-slate-100"
+                                    >
+                                      <Pencil className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteBook(book)}
+                                      aria-label="Delete book"
+                                      className="rounded-md p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                {/* Tap-to-edit progress */}
+                                {inlineEditId === book._id ? (
+                                  <div className="flex items-center gap-2">
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      max={book.totalPages || undefined}
+                                      value={inlinePagesVal}
+                                      onChange={e => setInlinePagesVal(e.target.value)}
+                                      onKeyDown={e => {
+                                        if (e.key === 'Enter') handleInlinePagesSave(book);
+                                        if (e.key === 'Escape') setInlineEditId(null);
+                                      }}
+                                      autoFocus
+                                      className="w-24 rounded-md border border-blue-400 px-2 py-1 text-xs focus:outline-none"
+                                    />
+                                    <span className="text-xs text-slate-500">/ {book.totalPages} pages</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleInlinePagesSave(book)}
+                                      className="rounded-md bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white"
+                                    >
+                                      Save
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setInlineEditId(book._id);
+                                      setInlinePagesVal(String(book.pagesRead));
+                                    }}
+                                    className="w-full text-left"
+                                  >
+                                    <div className="flex items-center justify-between text-[11px]">
+                                      <span className="font-medium text-slate-600">
+                                        {book.pagesRead} / {book.totalPages} pages
+                                      </span>
+                                      <span className="font-semibold text-slate-900">
+                                        {book.percentComplete}%
+                                      </span>
+                                    </div>
+                                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                      <div
+                                        className={`h-full rounded-full transition-all ${
+                                          book.status === 'Completed'
+                                            ? 'bg-emerald-600'
+                                            : book.status === 'Dropped'
+                                              ? 'bg-rose-500'
+                                              : 'bg-blue-600'
+                                        }`}
+                                        style={{ width: `${book.percentComplete}%` }}
+                                      />
+                                    </div>
+                                  </button>
+                                )}
+
+                                {/* Controls & Timeline */}
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                  <div className="flex items-center gap-1.5">
+                                    <select
+                                      value={book.status}
+                                      onChange={e =>
+                                        handleQuickStatusChange(
+                                          book,
+                                          e.target.value as ReadingStatus
+                                        )
+                                      }
+                                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold focus:outline-none ${
+                                        book.status === 'Completed'
+                                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                          : book.status === 'Reading'
+                                            ? 'border-blue-200 bg-blue-50 text-blue-700'
+                                            : 'border-rose-200 bg-rose-50 text-rose-700'
+                                      }`}
+                                    >
+                                      <option value="Reading">Reading</option>
+                                      <option value="Completed">Completed</option>
+                                      <option value="Dropped">Dropped</option>
+                                    </select>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleTogglePresentation(book)}
+                                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                                        book.presentation === 'Done'
+                                          ? 'bg-teal-50 text-teal-700 ring-1 ring-teal-200'
+                                          : 'bg-slate-100 text-slate-500'
+                                      }`}
+                                    >
+                                      {book.presentation === 'Done' ? 'Presented ✓' : 'Pending'}
+                                    </button>
+                                  </div>
+                                  <span className="text-[11px] text-slate-500">
+                                    {book.startDate || '—'}
+                                    {book.daysTaken !== null ? ` • ${book.daysTaken}d` : ''}
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Desktop Grouped Table */}
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -1172,6 +1436,40 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
           showToast(msg);
         }}
       />
+
+      {/* Mobile Bottom Navigation Bar (iPhone & Android) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 pt-1.5 backdrop-blur-xs lg:hidden"
+      >
+        {navItems.map(item => {
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[10.5px] font-semibold transition-colors ${
+                active ? 'text-slate-900' : 'text-slate-400'
+              }`}
+            >
+              <span className="relative">
+                {item.icon}
+                {item.badge !== undefined && (
+                  <span
+                    className={`absolute -top-1.5 -right-3.5 rounded-full px-1.5 py-0.2 text-[9px] font-bold ${
+                      active ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </span>
+              <span>{item.id === 'overview' ? 'Overview' : item.id === 'log' ? 'Book Log' : 'Employees'}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }
@@ -1190,13 +1488,13 @@ function KpiCard({
   accent?: 'emerald' | 'blue';
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium text-slate-500">{label}</span>
-        <span className="rounded-md bg-slate-50 p-1.5">{icon}</span>
+    <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
+      <div className="flex items-center justify-between gap-1">
+        <span className="truncate text-[11px] font-medium text-slate-500">{label}</span>
+        <span className="shrink-0 rounded-md bg-slate-50 p-1.5">{icon}</span>
       </div>
       <div
-        className={`mt-2 text-2xl font-bold tracking-tight ${accent === 'emerald'
+        className={`mt-1.5 text-xl font-bold tracking-tight sm:mt-2 sm:text-2xl ${accent === 'emerald'
           ? 'text-emerald-700'
           : accent === 'blue'
             ? 'text-blue-700'
@@ -1205,7 +1503,7 @@ function KpiCard({
       >
         {value}
       </div>
-      <div className="mt-1 text-[11px] text-slate-500">{subtext}</div>
+      <div className="mt-1 truncate text-[11px] text-slate-500">{subtext}</div>
     </div>
   );
 }

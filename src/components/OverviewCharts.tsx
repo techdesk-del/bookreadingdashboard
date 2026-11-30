@@ -45,10 +45,10 @@ export default function OverviewCharts({
   const maxDeptPages = Math.max(1, ...departmentSummaries.map(d => d.pagesRead));
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
       {/* Books per Employee */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 lg:col-span-7">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
               Books Logged by Employee
@@ -61,7 +61,7 @@ export default function OverviewCharts({
             Top {activeReaders.length} Readers
           </span>
         </div>
-        <div className="h-72 w-full">
+        <div className="h-60 w-full sm:h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={activeReaders}
@@ -114,8 +114,8 @@ export default function OverviewCharts({
       </div>
 
       {/* Monthly Reading Velocity */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
-        <div className="mb-4 flex items-center justify-between">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 lg:col-span-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
               Monthly Reading Activity
@@ -128,7 +128,7 @@ export default function OverviewCharts({
             Timeline
           </span>
         </div>
-        <div className="h-72 w-full">
+        <div className="h-60 w-full sm:h-72">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={monthlyActivity}
@@ -189,7 +189,7 @@ export default function OverviewCharts({
       </div>
 
       {/* Department Reading Distribution */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-12">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 lg:col-span-12">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
