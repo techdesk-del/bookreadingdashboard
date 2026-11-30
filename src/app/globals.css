@@ -6,7 +6,6 @@
     --foreground: #0f172a;
   }
 
-  html,
   body {
     background-color: var(--background);
     color: var(--foreground);
@@ -23,15 +22,6 @@
   input,
   textarea {
     touch-action: manipulation;
-  }
-
-  /* Prevent iOS Safari auto-zoom on form inputs */
-  @media (max-width: 639px) {
-    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-    select,
-    textarea {
-      font-size: 16px;
-    }
   }
 }
 
